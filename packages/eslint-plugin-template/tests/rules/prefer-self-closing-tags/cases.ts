@@ -60,6 +60,25 @@ export const valid: readonly (string | ValidTestCase<Options>)[] = [
   { code: '<app-root></app-root>', filename: 'src/index.html' },
   '<ng-container>&nbsp;</ng-container>',
   '<my-component>  <!-- not empty -->  </my-component>',
+  {
+    code: '<my-component></my-component>',
+    options: [{ ignoredElements: ['my-component'] }],
+  },
+  {
+    code: '<my-component></my-component><other-component></other-component>',
+    options: [{ ignoredElements: ['my-component', 'other-component'] }],
+  },
+  {
+    code: '<ng-content></ng-content>',
+    options: [{ ignoredElements: ['ng-content'] }],
+  },
+  {
+    code: '<My-Component></My-Component>',
+    options: [{ ignoredElements: ['my-component'] }],
+    settings: {
+      hideFromDocs: true,
+    },
+  },
 ];
 
 export const invalid: readonly InvalidTestCase<MessageIds, Options>[] = [
@@ -206,6 +225,20 @@ export const invalid: readonly InvalidTestCase<MessageIds, Options>[] = [
       <ng-content select="foo>bar" />
       
     `,
+    messageId,
+  }),
+  convertAnnotatedSourceToFailureCase({
+    description:
+      'should fail for an element that is not in the `ignoredElements` option',
+    annotatedSource: `
+      <my-component></my-component>
+                    ~~~~~~~~~~~~~~~
+    `,
+    annotatedOutput: `
+      <my-component />
+                    
+    `,
+    options: [{ ignoredElements: ['other-component'] }],
     messageId,
   }),
 ];

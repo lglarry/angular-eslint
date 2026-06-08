@@ -8,9 +8,16 @@ import { getTemplateParserServices } from '@angular-eslint/utils';
 import { createESLintRule } from '../utils/create-eslint-rule';
 import { getDomElements } from '../utils/get-dom-elements';
 
-export type Options = [];
+export type Options = [
+  {
+    readonly ignoredElements?: readonly string[];
+  },
+];
 export type MessageIds = 'preferSelfClosingTags';
 export const RULE_NAME = 'prefer-self-closing-tags';
+const DEFAULT_OPTIONS: Options[number] = {
+  ignoredElements: [],
+};
 
 export default createESLintRule<Options, MessageIds>({
   name: RULE_NAME,
@@ -21,15 +28,34 @@ export default createESLintRule<Options, MessageIds>({
         'Ensures that self-closing tags are used for elements with a closing tag but no content.',
     },
     fixable: 'code',
-    schema: [],
+    schema: [
+      {
+        type: 'object',
+        properties: {
+          ignoredElements: {
+            type: 'array',
+            items: { type: 'string' },
+            uniqueItems: true,
+            default: DEFAULT_OPTIONS.ignoredElements as string[] | undefined,
+            description:
+              'Element names for which self-closing tags are not enforced as an exception to the rule.',
+          },
+        },
+        additionalProperties: false,
+      },
+    ],
     messages: {
       preferSelfClosingTags:
         'Use self-closing tags for elements with a closing tag but no content.',
     },
   },
-  defaultOptions: [],
-  create(context) {
+  defaultOptions: [DEFAULT_OPTIONS],
+  create(context, [{ ignoredElements }]) {
     const parserServices = getTemplateParserServices(context);
+    const filteredElements = new Set([
+      ...getDomElements(),
+      ...(ignoredElements ?? []).map((element) => element.toLowerCase()),
+    ]);
 
     // angular 18 doesn't support self closing tags in index.html
     if (/src[\\/]index\.html$/.test(context.physicalFilename)) {
@@ -40,13 +66,13 @@ export default createESLintRule<Options, MessageIds>({
       'Element, Template, Content'(
         node: TmplAstElement | TmplAstTemplate | TmplAstContent,
       ) {
+        // Ignore native elements and any elements listed in `ignoredElements`.
+        if ('name' in node && filteredElements.has(node.name.toLowerCase())) {
+          return;
+        }
         if (isContentNode(node)) {
           processContentNode(node);
         } else {
-          // Ignore native elements.
-          if ('name' in node && getDomElements().has(node.name.toLowerCase())) {
-            return;
-          }
           processElementOrTemplateNode(node);
         }
       },

@@ -30,7 +30,19 @@ Self-closing tags like <app-component /> are more concise and eliminate visual c
 
 ## Rule Options
 
-The rule does not have any configuration options.
+The rule accepts an options object with the following properties:
+
+```ts
+interface Options {
+  /**
+   * Element names for which self-closing tags are not enforced as an exception to the rule.
+   *
+   * Default: `[]`
+   */
+  ignoredElements?: string[];
+}
+
+```
 
 <br>
 
@@ -319,6 +331,38 @@ The rule does not have any configuration options.
 <ng-content select="foo>bar">
 </ng-content>
 ~~~~~~~~~~~~~
+```
+
+<br>
+
+---
+
+<br>
+
+#### Custom Config
+
+```json
+{
+  "rules": {
+    "@angular-eslint/template/prefer-self-closing-tags": [
+      "error",
+      {
+        "ignoredElements": [
+          "other-component"
+        ]
+      }
+    ]
+  }
+}
+```
+
+<br>
+
+#### ❌ Invalid Code
+
+```html
+<my-component></my-component>
+              ~~~~~~~~~~~~~~~
 ```
 
 </details>
@@ -962,6 +1006,100 @@ The rule does not have any configuration options.
 
 ```html
 <my-component>  <!-- not empty -->  </my-component>
+```
+
+<br>
+
+---
+
+<br>
+
+#### Custom Config
+
+```json
+{
+  "rules": {
+    "@angular-eslint/template/prefer-self-closing-tags": [
+      "error",
+      {
+        "ignoredElements": [
+          "my-component"
+        ]
+      }
+    ]
+  }
+}
+```
+
+<br>
+
+#### ✅ Valid Code
+
+```html
+<my-component></my-component>
+```
+
+<br>
+
+---
+
+<br>
+
+#### Custom Config
+
+```json
+{
+  "rules": {
+    "@angular-eslint/template/prefer-self-closing-tags": [
+      "error",
+      {
+        "ignoredElements": [
+          "my-component",
+          "other-component"
+        ]
+      }
+    ]
+  }
+}
+```
+
+<br>
+
+#### ✅ Valid Code
+
+```html
+<my-component></my-component><other-component></other-component>
+```
+
+<br>
+
+---
+
+<br>
+
+#### Custom Config
+
+```json
+{
+  "rules": {
+    "@angular-eslint/template/prefer-self-closing-tags": [
+      "error",
+      {
+        "ignoredElements": [
+          "ng-content"
+        ]
+      }
+    ]
+  }
+}
+```
+
+<br>
+
+#### ✅ Valid Code
+
+```html
+<ng-content></ng-content>
 ```
 
 </details>
